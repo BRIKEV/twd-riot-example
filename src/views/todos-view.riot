@@ -1,0 +1,105 @@
+<todos-view>
+  <div class="todos">
+    <h1 class="todos-title">My Todos</h1>
+    <div class="todos-grid">
+      <div class="card">
+        <h2>Create a New Todo</h2>
+        <form class="form" onsubmit={ onCreate }>
+          <div class="field">
+            <label for="title">Title</label>
+            <input id="title" type="text" placeholder="Enter todo title" value={ state.title } oninput={ onTitleInput } />
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" placeholder="Enter todo description" rows="3" value={ state.description } oninput={ onDescriptionInput }></textarea>
+          </div>
+          <div class="field">
+            <label for="date">Date</label>
+            <input id="date" type="date" value={ state.date } oninput={ onDateInput } />
+          </div>
+          <button type="submit" class="button button-block">Create Todo</button>
+        </form>
+      </div>
+      <div class="list">
+        <h2>Todo Items</h2>
+        <div if={ state.isLoading } class="muted center">Loading todos...</div>
+        <div if={ !state.isLoading && state.loadFailed } class="card center">
+          <p class="muted">Could not load todos.</p>
+        </div>
+        <div if={ !state.isLoading && !state.loadFailed && state.todos.length === 0 } class="card center">
+          <p class="muted">No todos yet. Create one above!</p>
+        </div>
+        <todo-card
+          each={ todo in state.todos }
+          if={ !state.isLoading && !state.loadFailed }
+          todo={ todo }
+          on-delete={ onDelete }
+        ></todo-card>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import TodoCard from '../components/todo-card.riot'
+    import { fetchTodos, createTodo, deleteTodo } from '../api/todos'
+
+    export default {
+      components: {
+        TodoCard,
+      },
+      state: {
+        todos: [],
+        isLoading: true,
+        loadFailed: false,
+        title: '',
+        description: '',
+        date: '',
+      },
+      onMounted() {
+        this.loadTodos()
+      },
+      async loadTodos() {
+        this.update({ isLoading: true, loadFailed: false })
+        try {
+          const todos = await fetchTodos()
+          this.update({ todos, isLoading: false })
+        } catch (error) {
+          console.error('Failed to load todos:', error)
+          this.update({ loadFailed: true, isLoading: false })
+        }
+      },
+      onTitleInput(event) {
+        this.update({ title: (event.target).value })
+      },
+      onDescriptionInput(event) {
+        this.update({ description: (event.target).value })
+      },
+      onDateInput(event) {
+        this.update({ date: (event.target).value })
+      },
+      async onCreate(event) {
+        event.preventDefault()
+        const { title, description, date } = this.state
+        if (!title || !description || !date) {
+          return
+        }
+
+        try {
+          await createTodo({ title, description, date })
+          this.update({ title: '', description: '', date: '' })
+          await this.loadTodos()
+        } catch (error) {
+          console.error('Failed to create todo:', error)
+        }
+      },
+      async onDelete(id) {
+        try {
+          await deleteTodo(id)
+          await this.loadTodos()
+        } catch (error) {
+          console.error('Failed to delete todo:', error)
+        }
+      },
+    }
+  </script>
+</todos-view>

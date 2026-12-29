@@ -1,0 +1,18 @@
+<todo-card>
+  <div class="card">
+    <div class="todo-head">
+      <h3>{ props.todo.title }</h3>
+      <button class="button button-danger" onclick={ remove }>Delete</button>
+    </div>
+    <p class="todo-description">{ props.todo.description }</p>
+    <p class="todo-date">Date: { props.todo.date }</p>
+  </div>
+
+  <script>
+    export default {
+      remove() {
+        this.props.onDelete(this.props.todo.id)
+      },
+    }
+  </script>
+</todo-card>

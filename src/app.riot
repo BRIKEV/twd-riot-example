@@ -1,0 +1,59 @@
+<app>
+  <div class="page">
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <img src="/logo.svg" alt="" width="36" height="36" />
+          <span>TWD Riot Example</span>
+        </div>
+        <nav class="nav">
+          <a each={ page in state.pages } href={ page.path } class={ state.path === page.path ? 'active' : '' }>{ page.label }</a>
+        </nav>
+      </div>
+    </header>
+    <main class="main">
+      <router>
+        <route each={ page in state.pages } path={ page.path }>
+          <div is={ page.component }></div>
+        </route>
+      </router>
+    </main>
+  </div>
+
+  <script>
+    import { Router, Route, route } from '@riotjs/route'
+    import HomeView from './views/home-view.riot'
+    import AboutView from './views/about-view.riot'
+    import TodosView from './views/todos-view.riot'
+
+    const pages = [
+      { path: '/', label: 'Home', component: 'home-view' },
+      { path: '/about', label: 'About', component: 'about-view' },
+      { path: '/todos', label: 'Todos', component: 'todos-view' },
+    ]
+
+    export default {
+      components: {
+        Router,
+        Route,
+        HomeView,
+        AboutView,
+        TodosView,
+      },
+      state: {
+        pages,
+        path: window.location.pathname,
+      },
+      onBeforeMount() {
+        // @riotjs/route listens to popstate, which twd.visit() dispatches.
+        this.routeStream = route('(.*)')
+        this.routeStream.on.value((url) => {
+          this.update({ path: url.pathname })
+        })
+      },
+      onBeforeUnmount() {
+        this.routeStream.end()
+      },
+    }
+  </script>
+</app>
